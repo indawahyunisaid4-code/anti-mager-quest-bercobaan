@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anti-Mager Quest: Petualangan 7 Hari Melawan Malas Belajar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        skyGame: '#2563EB',
+                        skyLight: '#38BDF8',
+                        xpGold: '#F59E0B',
+                        energyMint: '#10B981',
+                        bgSoft: '#F0F9FF',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 50%, #ECFDF5 100%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* 3D Tactile Game Buttons */
+        .btn-game {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .btn-game:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 0 rgba(0,0,0,0.2) !important;
+        }
+        .btn-blue {
+            background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+            box-shadow: 0 5px 0 0 #1D4ED8;
+        }
+        .btn-mint {
+            background: linear-gradient(180deg, #34D399 0%, #10B981 100%);
+            box-shadow: 0 5px 0 0 #059669;
+        }
+        .btn-gold {
+            background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
+            box-shadow: 0 5px 0 0 #D97706;
+        }
+        .btn-purple {
+            background: linear-gradient(180deg, #A78BFA 0%, #7C3AED 100%);
+            box-shadow: 0 5px 0 0 #5B21B6;
+        }
+        .btn-white {
+            background: #FFFFFF;
+            box-shadow: 0 4px 0 0 #CBD5E1;
+            border: 2px solid #E2E8F0;
+        }
+
+        /* Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+        .pulse-active {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #BAE6FD;
+            border-radius: 999px;
+        }
+
+        /* Certificate Styling */
+        .cert-border {
+            background-image: radial-gradient(#38BDF8 1px, transparent 1px), radial-gradient(#F59E0B 1px, #FFFFFF 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-start">
+
+    <!-- Main Mobile-First Game Container -->
+    <div id="app-shell" class="w-full max-w-lg min-h-screen bg-white/90 backdrop-blur-md shadow-2xl border-x border-sky-100 flex flex-col relative overflow-x-hidden">
+        
+        <!-- Top Persistent Game HUD (Hidden on Start Screen) -->
+        <header id="game-hud" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-sky-100 px-3 py-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Player Avatar & Name -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div id="hud-avatar" class="w-10 h-10 rounded-2xl bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-xl shrink-0 shadow-inner">
+                        🦸
+                    </div>
+                    <div class="truncate">
+                        <div id="hud-name" class="font-game font-bold text-sm text-slate-800 truncate">Pejuang Belajar</div>
+                        <div id="hud-title" class="text-[11px] font-bold text-sky-600 truncate">Anti-Mager Squad</div>
+                    </div>
+                </div>
+
+                <!-- Energy Bar & XP Pill -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Energy Bar -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1 flex flex-col w-24 sm:w-28">
+                        <div class="flex justify-between items-center text-[10px] font-extrabold text-emerald-700 mb-0.5">
+                            <span>⚡ ENERGI</span>
+                            <span id="hud-energy-text">60%</span>
+                        </div>
+                        <div class="w-full h-2 bg-emerald-200/70 rounded-full overflow-hidden">
+                            <div id="hud-energy-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <!-- XP Badge -->
+                    <div class="bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5 flex items-center gap-1 shadow-sm">
+                        <span class="text-sm">⭐</span>
+                        <span id="hud-xp" class="font-game font-bold text-xs sm:text-sm text-amber-700">100</span>
+                    </div>
+
+                    <!-- Sound Toggle -->
+                    <button onclick="toggleSound()" id="sound-btn-hud" aria-label="Suara" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-base border border-slate-200 transition">
+                        🔊
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Screen Content Area -->
+        <main id="screen-container" class="flex-1 flex flex-col p-4 sm:p-5 pb-24">
+            <!-- Screens will be injected here via JS -->
+        </main>
+
+        <!-- Bottom Navigation Bar (Visible when profile is set) -->
+        <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-30 bg-white/95 backdrop-blur-md border-t-2 border-sky-100 px-2 py-2 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+            <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="navigateTo('map')" id="nav-map" class="nav-item flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:bg-sky-50 transition">
+                    <span class="text-lg">🗺️</span>
+                    <span class="text-[11px] font-bold">Peta Misi</span>
+                </button>
+                <button onclick="navigateTo('minigame')" id="nav-minigame" class="nav-item flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:bg-sky-50 transition relative">
+                    <span class="text-lg">⚡</span>
+                    <span class="text-[11px] font-bold">Mini-Game</span>
+                </button>
+                <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-item flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:bg-sky-50 transition">
+                    <span class="text-lg">🏆</span>
+                    <span class="text-[11px] font-bold">Lencana</span>
+                </button>
+                <button onclick="navigateTo('counseling')" id="nav-counseling" class="nav-item flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:bg-sky-50 transition">
+                    <span class="text-lg">💬</span>
+                    <span class="text-[11px] font-bold">Pojok BK</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Custom Non-Blocking Toast / Modal Notification -->
+        <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-2 border-sky-200 animate-pop text-center">
+                <div id="modal-icon" class="text-5xl mb-2">🎉</div>
+                <h3 id="modal-title" class="font-game text-xl font-bold text-slate-800 mb-1">Judul</h3>
+                <p id="modal-body" class="text-sm text-slate-600 leading-relaxed mb-4">Pesan</p>
+                <div id="modal-actions" class="flex flex-col gap-2"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. WEB AUDIO API SYNTHESIZER (NO EXTERNAL AUDIO FILES REQUIRED)
+           ========================================================================== */
+        const SoundFX = {
+            enabled: true,
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type, duration, delay = 0, vol = 0.12) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {
+                    // Fail silently if audio blocked
+                }
+            },
+            click() {
+                this.playTone(520, 'sine', 0.08, 0, 0.1);
+            },
+            good() {
+                this.playTone(523.25, 'triangle', 0.12, 0, 0.14);
+                this.playTone(659.25, 'triangle', 0.12, 0.08, 0.14);
+                this.playTone(783.99, 'triangle', 0.2, 0.16, 0.14);
+            },
+            neutral() {
+                this.playTone(440, 'sine', 0.12, 0, 0.1);
+                this.playTone(493.88, 'sine', 0.15, 0.1, 0.1);
+            },
+            bad() {
+                this.playTone(300, 'sawtooth', 0.15, 0, 0.08);
+                this.playTone(240, 'sawtooth', 0.22, 0.12, 0.08);
+            },
+            levelUp() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.18, i * 0.09, 0.15));
+            }
+        };
+
+        function toggleSound() {
+            SoundFX.enabled = !SoundFX.enabled;
+            const icon = SoundFX.enabled ? '🔊' : '🔇';
+            const hudBtn = document.getElementById('sound-btn-hud');
+            const startBtn = document.getElementById('sound-btn-start');
+            if (hudBtn) hudBtn.textContent = icon;
+            if (startBtn) startBtn.textContent = icon;
+            if (SoundFX.enabled) SoundFX.click();
+        }
+
+        /* ==========================================================================
+           2. GAME DATA (7 LEVELS, AVATARS, DIAGNOSTIC QUIZ, BADGES, MINI-GAME)
+           ========================================================================== */
+        const AVATARS = [
+            {
+                id: 'pejuang_pagi',
+                name: 'Pejuang Pagi',
+                emoji: '🌅',
+                role: 'Spesialis Anti-Telat',
+                desc: 'Selalu berusaha bangun lebih awal dan menyiapkan perlengkapan sekolah sebelum tidur.',
+                color: 'from-amber-400 to-orange-500'
+            },
+            {
+                id: 'penakluk_fokus',
+                name: 'Sang Penakluk Fokus',
+                emoji: '🎯',
+                role: 'Master Aturan 5 Menit',
+                desc: 'Jago memblokir notifikasi HP dan memulai belajar dari langkah paling kecil.',
+                color: 'from-sky-400 to-blue-600'
+            },
+            {
+                id: 'kapten_antibolos',
+                name: 'Kapten Anti-Bolos',
+                emoji: '🛡️',
+                role: 'Penjaga Komitmen Kelas',
+                desc: 'Berani menolak ajakan bolos dengan santai dan tetap hadir meski materi terasa menantang.',
+                color: 'from-emerald-400 to-teal-600'
+            }
+        ];
+
+        const DIAGNOSTIC_QUESTIONS = [
+            {
+                q: "Saat melihat tumpukan tugas sekolah di rumah, apa yang biasanya pertama kali muncul di pikiranmu?",
+                options: [
+                    { text: "Bingung mulai dari mana, akhirnya malah rebahan.", monster: "Monster Overthinking & Bingung Mulai" },
+                    { text: "Ah nanti saja, masih ada hari esok (menunda).", monster: "Monster Procrastination (Si Raja Nunda)" },
+                    { text: "Langsung buka HP sebentar, eh keterusan 2 jam.", monster: "Monster Scroll Tanpa Henti" }
+                ]
+            },
+            {
+                q: "Apa godaan terbesar yang sering bikin fokus belajarmu buyar?",
+                options: [
+                    { text: "Notifikasi TikTok, Instagram, WhatsApp, atau game.", monster: "Monster Scroll Tanpa Henti" },
+                    { text: "Rasa kantuk berat karena begadang malam sebelumnya.", monster: "Monster Kantuk & Begadang" },
+                    { text: "Merasa tertinggal materi jadi malas buka buku.", monster: "Monster Minder Tertinggal Materi" }
+                ]
+            },
+            {
+                q: "Pernahkah terlintas keinginan untuk membolos atau tidak masuk jam pelajaran tertentu?",
+                options: [
+                    { text: "Pernah, karena takut tidak bisa mengikuti pelajaran yang sulit.", monster: "Monster Minder Tertinggal Materi" },
+                    { text: "Pernah, karena diajak teman nongkrong di kantin/luar sekolah.", monster: "Monster Tekanan Teman Sebaya" },
+                    { text: "Jarang, tapi kadang merasa sangat jenuh dan bosan di kelas.", monster: "Monster Kejenuhan Kelas" }
+                ]
+            },
+            {
+                q: "Bagaimana kondisimu saat alarm pagi berbunyi untuk berangkat ke SMAN 4 Jeneponto?",
+                options: [
+                    { text: "Sering pencet snooze berkali-kali karena masih mengantuk.", monster: "Monster Kantuk & Begadang" },
+                    { text: "Baru buru-buru mencari seragam dan buku saat sudah mepet.", monster: "Monster Overthinking & Bingung Mulai" },
+                    { text: "Bangun tepat waktu, tapi kadang mood turun sebelum berangkat.", monster: "Monster Kejenuhan Kelas" }
+                ]
+            },
+            {
+                q: "Jika ada panduan belajar yang paling cocok untukmu saat ini, kamu lebih suka yang seperti apa?",
+                options: [
+                    { text: "Target kecil 5–10 menit dulu asal konsisten jalan.", monster: "Monster Overthinking & Bingung Mulai" },
+                    { text: "Tantangan seru bertahap seperti naik level di game.", monster: "Monster Procrastination (Si Raja Nunda)" },
+                    { text: "Tips praktis mengatasi rasa bosan saat di kelas.", monster: "Monster Kejenuhan Kelas" }
+                ]
+            }
+        ];
+
+        const LEVELS_DATA = [
+            {
+                day: 1,
+                title: "Misi Aturan 5 Menit",
+                subtitle: "Mengatasi Kebingungan Memulai dari Nol",
+                monsterName: "Monster Tumpukan Tugas",
+                badgeId: "pejuang_5_menit",
+                sceneType: "desk",
+                story: "Malam ini ada 2 catatan dan 1 latihan soal yang harus diselesaikan. Melihat buku di meja, kepalamu langsung terasa berat dan tanganmu refleks ingin meraih bantal. Apa langkah pertamamu?",
+                choices: [
+                    {
+                        label: "A",
+                        text: "Pasang timer 5 menit saja: 'Aku cuma mau buka buku dan kerjakan 1 nomor dulu, setelah itu boleh istirahat.'",
+                        type: "best",
+                        energy: 15,
+                        xp: 100,
+                        feedback: "Tepat sekali! Inilah 'Aturan 5 Menit'. Otak kita sering malas karena membayangkan beban besar. Begitu mulai 5 menit pertama, rasa berat itu perlahan hilang!"
+                    },
+                    {
+                        label: "B",
+                        text: "Menyiapkan buku dan alat tulis di atas meja dulu, lalu minum air putih sebelum mulai membaca ringkasan.",
+                        type: "good",
+                        energy: 5,
+                        xp: 60,
+                        feedback: "Langkah awal yang bagus! Menyiapkan lingkungan belajar mengurangi hambatan untuk mulai. Besok coba langsung lanjutkan dengan target 5 menit membaca ya!"
+                    },
+                    {
+                        label: "C",
+                        text: "Menutup buku dan bilang 'Besok subuh saja deh dikerjakan', lalu tidur sambil main HP.",
+                        type: "bad",
+                        energy: -15,
+                        xp: 20,
+                        feedback: "Waduh, Monster Procrastination menang kali ini! Mengerjakan tugas mepet subuh justru bikin kamu panik dan mengantuk di sekolah. Yuk coba mulai dari langkah mikro!"
+                    }
+                ]
+            },
+            {
+                day: 2,
+                title: "Benteng Bebas Notifikasi",
+                subtitle: "Menaklukkan Godaan Scroll Medsos",
+                monsterName: "Monster Notifikasi Tanpa Henti",
+                badgeId: "benteng_fokus",
+                sceneType: "phone",
+                story: "Baru 3 menit kamu membuka buku catatan, layar HP di sebelahmu menyala terus: notifikasi grup chat ramai dan ada video seru muncul. Tanganmu gatal ingin mengeceknya. Apa keputusanmu?",
+                choices: [
+                    {
+                        label: "A",
+                        text: "Aktifkan mode 'Jangan Ganggu' (Do Not Disturb) selama 20 menit dan taruh HP di luar jangkauan tangan.",
+                        type: "best",
+                        energy: 15,
+                        xp: 100,
+                        feedback: "Luar biasa! Fokus itu bukan soal menahan godaan terus-menerus, tapi menjauhkan sumber distraksi dari pandangan mata. 20 menit fokus jauh lebih bermakna daripada 2 jam belajar sambil scroll!"
+                    },
+                    {
+                        label: "B",
+                        text: "Balas chat penting 1 menit saja dengan alarm pengingat, lalu balikkan layar HP menghadap ke bawah.",
+                        type: "good",
+                        energy: 5,
+                        xp: 60,
+                        feedback: "Cukup terkendali! Membalik layar HP membantu mengurangi pemicu visual. Agar lebih maksimal, coba gunakan mode senyap saat sesi belajar ya."
+                    },
+                    {
+                        label: "C",
+                        text: "Buka TikTok/Instagram sebentar dengan niat 'cuma 5 menit', tanpa pasang timer.",
+                        type: "bad",
+                        energy: -15,
+                        xp: 20,
+                        feedback: "Jebakan klasik! Algoritma media sosial dirancang membuat '5 menit' berubah menjadi 1,5 jam tanpa terasa. Energi belajarmu terkuras habis sebelum sempat paham materi."
+                    }
+                ]
+            },
+            {
+                day: 3,
+                title: "Alarm Pagi & Ritual Siap Sekolah",
+                subtitle: "Mengalahkan Rasa Kantuk & Niat Membolos Pagi",
+                monsterName: "Monster Selimut & Kantuk Pagi",
+                badgeId: "satria_pagi",
+                sceneType: "morning",
+                story: "Pukul 06.15 WITA. Udara pagi terasa sejuk, mata masih berat, dan kamu teringat hari ini ada pelajaran yang kurang kamu sukai. Muncul bisikan: 'Izin sakit saja atau tidak usah masuk hari ini.' Apa reaksimu?",
+                choices: [
+                    {
+                        label: "A",
+                        text: "Langsung duduk di tepi kasur, minum segelas air putih, cuci muka, dan ingat target kehadiranmu bulan ini.",
+                        type: "best",
+                        energy: 15,
+                        xp: 100,
+                        feedback: "Hebat! Mengubah posisi tubuh dari berbaring ke duduk dan membasuh wajah langsung mengirim sinyal bangun ke otak. Kehadiranmu di kelas adalah kemenangan pertama hari ini!"
+                    },
+                    {
+                        label: "B",
+                        text: "Pasang 1 alarm cadangan 5 menit lagi sambil duduk bersandar agar tidak ketiduran kembali.",
+                        type: "good",
+                        energy: 5,
+                        xp: 60,
+                        feedback: "Masih aman, tapi hati-hati! Tidur lagi setelah alarm sering bikin kepala justru terasa lebih pusing. Malam nanti usahakan tidur 30 menit lebih awal ya."
+                    },
+                    {
+                        label: "C",
+                        text: "Matikan alarm, tarik selimut lagi, dan memutuskan membolos tanpa keterangan hari ini.",
+                        type: "bad",
+                        energy: -15,
+                        xp: 20,
+                        feedback: "Sayang sekali! Membolos tidak menghilangkan pelajaran yang sulit—justru membuat materi menumpuk dan menambah catatan pelanggaran tata tertib. Ayo bangkit lagi!"
+                    }
+                ]
+            },
+            {
+                day: 4,
+                title: "Bertahan di Jam Rawan Bosan",
+                subtitle: "Strategi Anti-Jenuh di Dalam Kelas",
+                monsterName: "Monster Kejenuhan Jam Siang",
+                badgeId: "penjaga_kelas",
+                sceneType: "classroom",
+                story: "Jam pelajaran ke-6 di kelas. Penjelasan rumus di papan tulis terasa cepat dan rumit. Kamu mulai menguap, bosan, dan melirik ke arah pintu kelas membayangkan enaknya keluar. Apa yang kamu lakukan?",
+                choices: [
+                    {
+                        label: "A",
+                        text: "Tulis 1 pertanyaan atau 3 kata kunci penting di buku catatan dengan pulpen warna, lalu tanya teman sebangku/guru.",
+                        type: "best",
+                        energy: 15,
+                        xp: 100,
+                        feedback: "Strategi cerdas! Mencatat poin mikro secara aktif membuat otak tetap terjaga dan mencegah rasa bosan berubah menjadi keinginan kabur dari kelas."
+                    },
+                    {
+                        label: "B",
+                        text: "Izin ke toilet sebentar untuk membasuh muka dan meregangkan badan 2 menit, lalu segera kembali ke kursi.",
+                        type: "good",
+                        energy: 5,
+                        xp: 60,
+                        feedback: "Boleh banget! Menyegarkan diri sejenak dan kembali tepat waktu adalah cara sehat mengatasi kantuk tanpa melanggar aturan sekolah."
+                    },
+                    {
+                        label: "C",
+                        text: "Izin ke toilet tapi malah nongkrong di belakang sekolah sampai bel pergantian jam berbunyi.",
+                        type: "bad",
+                        energy: -15,
+                        xp: 20,
+                        feedback: "Hati-hati, kebiasaan 'bolos jam pelajaran' sering berawal dari izin sebentar yang kebablasan. Kalau materi terasa terlalu berat, kamu selalu bisa curhat ke Guru BK!"
+                    }
+                ]
+            },
+            {
+                day: 5,
+                title: "Ujian Persahabatan: Tolak Ajakan Bolos",
+                subtitle: "Komunikasi Asertif Tanpa Kehilangan Teman",
+                monsterName: "Monster Tekanan Teman Sebaya",
+                badgeId: "antibolos_squad",
+                sceneType: "friends",
+                story: "Saat istirahat kedua, dua teman akrabmu berbisik: 'Eh, jam terakhir gurunya galak, yuk cabut lewat gerbang samping, kita mabar di warung!' Bagaimana cara kamu meresponsnya?",
+                choices: [
+                    {
+                        label: "A",
+                        text: "Tolak santai tapi tegas: 'Duluan saja bro, absenku lagi dijaga nih biar aman. Pulang sekolah saja kita mabar!'",
+                        type: "best",
+                        energy: 15,
+                        xp: 100,
+                        feedback: "Keren abis! Itu namanya komunikasi asertif: kamu menjaga batasan dirimu tanpa menghakimi atau memusuhi teman, sekaligus menawarkan alternatif waktu setelah pulang sekolah."
+                    },
+                    {
+                        label: "B",
+                        text: "Beralasan harus menemui wali kelas atau Guru BK dulu agar tidak ikut pergi bersama mereka.",
+                        type: "good",
+                        energy: 10,
+                        xp: 70,
+                        feedback: "Langkah penyelamatan diri yang cerdas! Menghindar dari situasi berisiko menunjukkan kamu peduli pada masa depanmu sendiri."
+                    },
+                    {
+                        label: "C",
+                        text: "Ikut membolos karena merasa tidak enak hati dan takut dibilang tidak setia kawan.",
+                        type: "bad",
+                        energy: -15,
+                        xp: 20,
+                        feedback: "Ingat ya: teman sejati tidak akan menjerumuskanmu ke masalah absensi dan nilai. Berani berkata 'tidak' pada hal yang merugikanmu adalah tanda kedewasaan!"
+                    }
+                ]
+            },
+            {
+                day: 6,
+                title: "Kejar Ketertinggalan Tanpa Panik",
+                subtitle: "Memecah Materi Tertinggal Jadi Langkah Mikro",
+                monsterName: "Monster Minder Tertinggal Materi",
+                badgeId: "bangkit_dari_nol",
+                sceneType: "books",
+                story: "Minggu depan ada ulangan harian, sementara ada 2 bab sebelumnya yang belum kamu pahami karena sempat kurang fokus. Rasanya ingin menyerah sebelum mencoba. Apa strategimu?",
+                choices: [
+                    {
+                        label: "A",
+                        text: "Pilih 1 sub-bab paling dasar dulu, tonton video penjelasan singkat 5 menit, lalu rangkum 3 poin utamanya.",
+                        type: "best",
+                        energy: 15,
+                        xp: 100,
+                        feedback: "Mantap! Kamu tidak harus menguasai semuanya dalam semalam. Memecah ketertinggalan menjadi bagian-bagian kecil membuat rasa panik hilang seketika."
+                    },
+                    {
+                        label: "B",
+                        text: "Pinjam catatan teman yang rapi dan minta dijelaskan bagian mana yang paling sering keluar saat ujian.",
+                        type: "good",
+                        energy: 10,
+                        xp: 70,
+                        feedback: "Belajar bersama teman adalah cara efektif mempercepat pemahaman. Jangan lupa tulis ulang dengan bahasamu sendiri agar makin nempel di ingatan!"
+                    },
+                    {
+                        label: "C",
+                        text: "Menyerah total: 'Sudah terlanjur tertinggal, percuma belajar juga pasti nilainya jelek.'",
+                        type: "bad",
+                        energy: -15,
+                        xp: 20,
+                        feedback: "Jangan terjebak pola pikir 'semua atau tidak sama sekali'! Nilai kecil hasil usaha sendiri jauh lebih berharga dan menjadi pijakan untuk bangkit."
+                    }
+                ]
+            },
+            {
+                day: 7,
+                title: "Boss Battle: Konsistensi 7-Day Habit",
+                subtitle: "Menyatukan Semua Kebiasaan Baik Anti-Mager",
+                monsterName: "Raja Monster Procrastination",
+                badgeId: "master_antimager",
+                sceneType: "boss",
+                story: "Hari ke-7! Akhir pekan tiba dan Raja Monster Procrastination muncul menggoda: 'Kamu sudah rajin 6 hari, hari ini libur total saja dari semua rencana dan biarkan tugas Senin menumpuk!' Bagaimana serangan terakhirmu?",
+                choices: [
+                    {
+                        label: "A",
+                        text: "Terapkan 'Jeda Terencana': Istirahat penuh di siang hari, lalu luangkan 15 menit sore hari untuk cek jadwal & tas Senin!",
+                        type: "best",
+                        energy: 20,
+                        xp: 150,
+                        feedback: "VICTORY! Kamu mengalahkan Raja Monster Procrastination! Keseimbangan antara istirahat yang berkualitas dan persiapan 15 menit untuk hari Senin adalah rahasia konsistensi jangka panjang!"
+                    },
+                    {
+                        label: "B",
+                        text: "Menyelesaikan 1 tugas ringan hari ini dan mencentang seluruh progres pada 7-Day Habit Tracker milikmu.",
+                        type: "good",
+                        energy: 10,
+                        xp: 90,
+                        feedback: "Konsisten dan terukur! Melacak kebiasaan harian membantu otak melihat bukti nyata bahwa kamu mampu berubah dari nol."
+                    },
+                    {
+                        label: "C",
+                        text: "Begadang main game sampai jam 3 pagi dan membiarkan jadwal hari Senin berantakan lagi.",
+                        type: "bad",
+                        energy: -15,
+                        xp: 30,
+                        feedback: "Hampir saja! Jangan biarkan satu akhir pekan merusak ritme 6 hari yang sudah susah payah kamu bangun. Yuk atur ulang jam tidurmu malam ini!"
+                    }
+                ]
+            }
+        ];
+
+        const BADGES_DATA = [
+            { id: 'pejuang_5_menit', name: 'Pejuang 5 Menit', icon: '⏱️', desc: 'Menaklukkan kebingungan memulai belajar (Level 1).' },
+            { id: 'benteng_fokus', name: 'Benteng Fokus', icon: '📵', desc: 'Berhasil memblokir distraksi notifikasi HP (Level 2).' },
+            { id: 'satria_pagi', name: 'Satria Pagi', icon: '🌅', desc: 'Menang melawan rasa kantuk & malas berangkat sekolah (Level 3).' },
+            { id: 'penakluk_distraksi', name: 'Penakluk Distraksi', icon: '⚡', desc: 'Menyelesaikan tantangan Mini-Game Lawan Distraksi!' },
+            { id: 'penjaga_kelas', name: 'Penjaga Kelas', icon: '🏫', desc: 'Bertahan fokus di jam rawan bosan tanpa kabur (Level 4).' },
+            { id: 'antibolos_squad', name: 'Anti-Bolos Squad', icon: '🛡️', desc: 'Menolak ajakan bolos secara asertif (Level 5).' },
+            { id: 'bangkit_dari_nol', name: 'Bangkit dari Nol', icon: '🚀', desc: 'Mengejar ketertinggalan materi dengan langkah mikro (Level 6).' },
+            { id: 'master_antimager', name: 'Master Anti-Mager', icon: '👑', desc: 'Menuntaskan seluruh 7 Hari Petualangan Anti-Mager!' }
+        ];
+
+        const MINIGAME_CARDS = [
+            { text: "Mulai Belajar 5 Menit", good: true, icon: "⏱️" },
+            { text: "Siapkan Buku Malam Ini", good: true, icon: "🎒" },
+            { text: "Mode Senyap Saat Belajar", good: true, icon: "🔕" },
+            { text: "Masuk Kelas Tepat Waktu", good: true, icon: "🏫" },
+            { text: "Catat 3 Poin Penting", good: true, icon: "📝" },
+            { text: "Tolak Ajakan Bolos", good: true, icon: "🛡️" },
+            { text: "Tidur Sebelum Jam 22.00", good: true, icon: "😴" },
+            { text: "Tanya Materi yang Bingung", good: true, icon: "🙋" },
+            { text: "Scroll Medsos 2 Jam", good: false, icon: "📱" },
+            { text: "Bolos Jam Terakhir", good: false, icon: "🚪" },
+            { text: "Nunda Tugas Sampai Subuh", good: false, icon: "💤" },
+            { text: "Begadang Main Game", good: false, icon: "🎮" },
+            { text: "Snooze Alarm 5 Kali", good: false, icon: "⏰" },
+            { text: "Nongkrong Saat Jam Pelajaran", good: false, icon: "🛵" }
+        ];
+
+        /* ==========================================================================
+           3. APPLICATION STATE & STORAGE
+           ========================================================================== */
+        const DEFAULT_STATE = {
+            profileCreated: false,
+            playerName: '',
+            avatarId: 'pejuang_pagi',
+            monsterType: 'Monster Procrastination',
+            energy: 60,
+            xp: 100,
+            unlockedLevel: 1,
+            completedLevels: {}, // { 1: { choice: 'A', type: 'best' }, ... }
+            badges: [],
+            miniGamePlayed: false,
+            miniGameBestScore: 0,
+            reflection: {
+                commitment: 'Mulai belajar 5 menit setiap malam sebelum buka medsos',
+                note: ''
+            }
+        };
+
+        let gameState = loadState();
+        let currentScreen = 'start';
+        let quizStep = 0;
+        let quizMonsters = [];
+        let selectedAvatarTemp = gameState.avatarId || 'pejuang_pagi';
+        let activeLevelNum = 1;
+        let miniGameInterval = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('anti_mager_quest_v1');
+                if (saved) {
+                    return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('anti_mager_quest_v1', JSON.stringify(gameState));
+            } catch (e) {}
+            updateHUD();
+        }
+
+        function resetAllProgress() {
+            SoundFX.click();
+            showModal(
+                '🔄',
+                'Ulangi Petualangan?',
+                'Seluruh progres XP, lencana, dan level akan diatur ulang dari awal. Kamu siap memulai petualangan baru?',
+                [
+                    {
+                        text: 'Ya, Mulai dari Awal',
+                        class: 'btn-blue text-white',
+                        action: () => {
+                            gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                            quizStep = 0;
+                            quizMonsters = [];
+                            saveState();
+                            closeModal();
+                            navigateTo('start');
+                        }
+                    },
+                    {
+                        text: 'Batal',
+                        class: 'btn-white text-slate-700',
+                        action: closeModal
+                    }
+                ]
+            );
+        }
+
+        /* ==========================================================================
+           4. UI HELPERS (HUD, NAVIGATION, CUSTOM MODAL, SVG ILLUSTRATIONS)
+           ========================================================================== */
+        function updateHUD() {
+            const hud = document.getElementById('game-hud');
+            const nav = document.getElementById('bottom-nav');
+
+            if (!gameState.profileCreated || currentScreen === 'start' || currentScreen === 'setup') {
+                hud.classList.add('hidden');
+            } else {
+                hud.classList.remove('hidden');
+            }
+
+            if (!gameState.profileCreated || currentScreen === 'start' || currentScreen === 'setup') {
+                nav.classList.add('hidden');
+            } else {
+                nav.classList.remove('hidden');
+            }
+
+            const avatar = AVATARS.find(a => a.id === gameState.avatarId) || AVATARS[0];
+            document.getElementById('hud-avatar').textContent = avatar.emoji;
+            document.getElementById('hud-name').textContent = gameState.playerName || 'Pejuang Belajar';
+            document.getElementById('hud-title').textContent = avatar.name;
+
+            const clampedEnergy = Math.max(10, Math.min(100, gameState.energy));
+            document.getElementById('hud-energy-text').textContent = `${clampedEnergy}%`;
+            const energyBar = document.getElementById('hud-energy-bar');
+            energyBar.style.width = `${clampedEnergy}%`;
+            if (clampedEnergy < 35) {
+                energyBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+            } else if (clampedEnergy < 65) {
+                energyBar.className = 'h-full bg-amber-400 rounded-full transition-all duration-500';
+            } else {
+                energyBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
+            }
+
+            document.getElementById('hud-xp').textContent = `${gameState.xp} XP`;
+
+            // Update active nav tab
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-sky-100', 'text-sky-700');
+                el.classList.add('text-slate-500');
+            });
+            const activeTab = document.getElementById(`nav-${currentScreen}`);
+            if (activeTab) {
+                activeTab.classList.remove('text-slate-500');
+                activeTab.classList.add('bg-sky-100', 'text-sky-700');
+            }
+        }
+
+        function showModal(icon, title, body, buttons = []) {
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = body;
+            const actionsEl = document.getElementById('modal-actions');
+            actionsEl.innerHTML = '';
+            buttons.forEach(btn => {
+                const b = document.createElement('button');
+                b.className = `btn-game w-full py-3 px-4 rounded-2xl font-game font-bold text-sm ${btn.class}`;
+                b.textContent = btn.text;
+                b.onclick = btn.action;
+                actionsEl.appendChild(b);
+            });
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function unlockBadge(badgeId) {
+            if (!gameState.badges.includes(badgeId)) {
+                gameState.badges.push(badgeId);
+            }
+        }
+
+        function getSceneSVG(sceneType) {
+            const svgs = {
+                hero: `
+                    <svg viewBox="0 0 320 170" class="w-full h-40 rounded-2xl bg-gradient-to-b from-sky-200 to-sky-50 border-2 border-sky-200">
+                        <circle cx="265" cy="38" r="22" fill="#FDE047" opacity="0.8"/>
+                        <path d="M0 140 Q80 120 160 140 T320 135 L320 170 L0 170 Z" fill="#A7F3D0"/>
+                        <path d="M0 150 Q120 135 240 152 T320 148 L320 170 L0 170 Z" fill="#34D399"/>
+                        <!-- School Building Silhouette -->
+                        <rect x="35" y="75" width="95" height="65" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+                        <polygon points="30,75 82,45 135,75" fill="#2563EB"/>
+                        <rect x="72" y="108" width="20" height="32" rx="3" fill="#60A5FA"/>
+                        <rect x="46" y="88" width="16" height="14" rx="2" fill="#BAE6FD"/>
+                        <rect x="102" y="88" width="16" height="14" rx="2" fill="#BAE6FD"/>
+                        <!-- Student Hero Character -->
+                        <circle cx="205" cy="78" r="20" fill="#FDBA74"/>
+                        <path d="M185 74 Q205 50 225 74 Z" fill="#1E293B"/>
+                        <circle cx="199" cy="78" r="2.5" fill="#1E293B"/>
+                        <circle cx="211" cy="78" r="2.5" fill="#1E293B"/>
+                        <path d="M200 86 Q205 91 210 86" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <rect x="186" y="99" width="38" height="42" rx="10" fill="#2563EB"/>
+                        <path d="M186 105 L165 88" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M224 105 L245 85" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/>
+                        <!-- Floating Stars & Book -->
+                        <rect x="238" y="68" width="22" height="18" rx="3" fill="#F59E0B" transform="rotate(-12 238 68)"/>
+                        <text x="148" y="42" font-size="18">⭐</text>
+                        <text x="242" y="118" font-size="18">⚡</text>
+                    </svg>`,
+                desk: `
+                    <svg viewBox="0 0 320 140" class="w-full h-36 rounded-2xl bg-gradient-to-r from-indigo-50 via-sky-50 to-amber-50 border border-sky-200">
+                        <rect x="40" y="95" width="240" height="12" rx="6" fill="#D97706"/>
+                        <rect x="65" y="107" width="14" height="33" fill="#B45309"/>
+                        <rect x="240" y="107" width="14" height="33" fill="#B45309"/>
+                        <!-- Stack of Books -->
+                        <rect x="75" y="79" width="54" height="16" rx="4" fill="#3B82F6"/>
+                        <rect x="80" y="64" width="48" height="15" rx="4" fill="#10B981"/>
+                        <rect x="77" y="50" width="50" height="14" rx="4" fill="#F59E0B"/>
+                        <!-- Timer Clock -->
+                        <circle cx="215" cy="70" r="24" fill="#FFFFFF" stroke="#2563EB" stroke-width="4"/>
+                        <path d="M215 70 L215 56 M215 70 L226 70" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+                        <text x="148" y="44" font-size="22">⏱️</text>
+                    </svg>`,
+                phone: `
+                    <svg viewBox="0 0 320 140" class="w-full h-36 rounded-2xl bg-gradient-to-r from-sky-100 to-purple-50 border border-sky-200">
+                        <rect x="128" y="18" width="64" height="106" rx="12" fill="#1E293B"/>
+                        <rect x="134" y="26" width="52" height="86" rx="8" fill="#38BDF8"/>
+                        <circle cx="160" cy="117" r="3" fill="#94A3B8"/>
+                        <!-- Notification Bubbles -->
+                        <rect x="52" y="34" width="65" height="26" rx="13" fill="#EF4444"/>
+                        <text x="64" y="51" fill="#FFF" font-size="11" font-weight="bold">99+ Chat!</text>
+                        <rect x="204" y="64" width="68" height="26" rx="13" fill="#F59E0B"/>
+                        <text x="214" y="81" fill="#FFF" font-size="11" font-weight="bold">Video Baru</text>
+                        <text x="148" y="76" font-size="24">📵</text>
+                    </svg>`,
+                morning: `
+                    <svg viewBox="0 0 320 140" class="w-full h-36 rounded-2xl bg-gradient-to-b from-amber-100 to-sky-100 border border-amber-200">
+                        <circle cx="80" cy="55" r="28" fill="#FBBF24"/>
+                        <path d="M0 110 Q160 85 320 110 L320 140 L0 140 Z" fill="#34D399"/>
+                        <circle cx="210" cy="72" r="28" fill="#FFFFFF" stroke="#EF4444" stroke-width="5"/>
+                        <path d="M188 45 L198 54 M232 45 L222 54" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M210 72 L210 56 M210 72 L222 76" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                        <text x="135" y="62" font-size="24">☀️</text>
+                    </svg>`,
+                classroom: `
+                    <svg viewBox="0 0 320 140" class="w-full h-36 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-100 border border-emerald-200">
+                        <rect x="55" y="22" width="210" height="84" rx="8" fill="#065F46" stroke="#D97706" stroke-width="5"/>
+                        <text x="82" y="56" fill="#A7F3D0" font-size="14" font-family="monospace">f(x) = Fokus + 5 Menit</text>
+                        <line x1="82" y1="72" x2="210" y2="72" stroke="#6EE7B7" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="146" y="96" font-size="22">💡</text>
+                    </svg>`,
+                friends: `
+                    <svg viewBox="0 0 320 140" class="w-full h-36 rounded-2xl bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+                        <circle cx="105" cy="58" r="18" fill="#FDBA74"/>
+                        <rect x="87" y="80" width="36" height="45" rx="10" fill="#2563EB"/>
+                        <circle cx="215" cy="58" r="18" fill="#FDBA74"/>
+                        <rect x="197" y="80" width="36" height="45" rx="10" fill="#64748B"/>
+                        <rect x="132" y="32" width="56" height="30" rx="12" fill="#10B981"/>
+                        <text x="143" y="52" fill="#FFF" font-size="12" font-weight="bold">NO BOLOS</text>
+                        <text x="148" y="96" font-size="22">🛡️</text>
+                    </svg>`,
+                books: `
+                    <svg viewBox="0 0 320 140" class="w-full h-36 rounded-2xl bg-gradient-to-r from-sky-50 to-amber-50 border border-sky-200">
+                        <rect x="55" y="88" width="45" height="32" rx="6" fill="#93C5FD"/>
+                        <rect x="112" y="68" width="45" height="52" rx="6" fill="#3B82F6"/>
+                        <rect x="169" y="48" width="45" height="72" rx="6" fill="#10B981"/>
+                        <rect x="226" y="28" width="45" height="92" rx="6" fill="#F59E0B"/>
+                        <text x="236" y="22" font-size="20">🚀</text>
+                    </svg>`,
+                boss: `
+                    <svg viewBox="0 0 320 140" class="w-full h-36 rounded-2xl bg-gradient-to-r from-violet-100 via-purple-50 to-amber-100 border border-purple-200">
+                        <circle cx="160" cy="68" r="36" fill="#7C3AED"/>
+                        <polygon points="132,42 142,20 152,38" fill="#F59E0B"/>
+                        <polygon points="188,42 178,20 168,38" fill="#F59E0B"/>
+                        <circle cx="148" cy="62" r="5" fill="#FFF"/>
+                        <circle cx="172" cy="62" r="5" fill="#FFF"/>
+                        <path d="M146 82 Q160 72 174 82" stroke="#FDE047" stroke-width="3" fill="none"/>
+                        <text x="65" y="75" font-size="24">⚔️</text>
+                        <text x="230" y="75" font-size="24">👑</text>
+                    </svg>`
+            };
+            return svgs[sceneType] || svgs.hero;
+        }
+
+        /* ==========================================================================
+           5. SCREEN ROUTING & RENDERING
+           ========================================================================== */
+        function navigateTo(screen, param = null) {
+            if (miniGameInterval) {
+                clearInterval(miniGameInterval);
+                miniGameInterval = null;
+            }
+            SoundFX.click();
+            currentScreen = screen;
+            if (screen === 'level' && param) activeLevelNum = param;
+            updateHUD();
+
+            const container = document.getElementById('screen-container');
+            container.scrollTop = 0;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            switch (screen) {
+                case 'start':
+                    renderStartScreen(container);
+                    break;
+                case 'setup':
+                    renderSetupScreen(container);
+                    break;
+                case 'map':
+                    renderMapScreen(container);
+                    break;
+                case 'level':
+                    renderLevelScreen(container, activeLevelNum);
+                    break;
+                case 'minigame':
+                    renderMiniGameScreen(container);
+                    break;
+                case 'dashboard':
+                    renderDashboardScreen(container);
+                    break;
+                case 'counseling':
+                    renderCounselingScreen(container);
+                    break;
+            }
+        }
+
+        /* --- SCREEN 1: START SCREEN --- */
+        function renderStartScreen(container) {
+            const hasSaved = gameState.profileCreated;
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col gap-4 my-auto">
+                    <!-- Top Identity & Sound Bar -->
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1.5 rounded-full border border-sky-200">
+                            🏫 Layanan BK SMAN 4 Jeneponto
+                        </span>
+                        <button onclick="toggleSound()" id="sound-btn-start" class="w-9 h-9 rounded-full bg-white border border-sky-200 shadow-xs flex items-center justify-center text-base">
+                            ${SoundFX.enabled ? '🔊' : '🔇'}
+                        </button>
+                    </div>
+
+                    <!-- Hero Illustration -->
+                    <div class="animate-float">
+                        ${getSceneSVG('hero')}
+                    </div>
+
+                    <!-- Title & Subtitle -->
+                    <div class="text-center space-y-1.5">
+                        <div class="inline-block bg-amber-100 text-amber-800 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border border-amber-300">
+                            🎮 Game Edukasi Interaktif
+                        </div>
+                        <h1 class="font-game text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+                            Anti-Mager Quest: <span class="text-sky-600">Petualangan 7 Hari</span> Melawan Malas Belajar
+                        </h1>
+                        <p class="text-sm font-bold text-emerald-700">
+                            Kalahkan Monster Distraksi & Bangun Kebiasaan Belajarmu dari Nol!
+                        </p>
+                    </div>
+
+                    <!-- Empathetic Intro Box from Guru BK -->
+                    <div class="bg-sky-50/90 border-2 border-sky-200 rounded-3xl p-4 shadow-xs relative">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <div class="w-9 h-9 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-xs">
+                                👩‍🏫
+                            </div>
+                            <div>
+                                <div class="font-game font-bold text-sm text-slate-800">Pesan dari Ruang BK</div>
+                                <div class="text-[11px] font-semibold text-slate-500">Inda Wahyuni Said, S.Pd — Guru BK</div>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            "Hai! Lagi ngerasa <em>mager</em>, bingung mulai belajar dari mana, atau sempat kepikiran pengin cabut dari kelas? Tenang, kamu nggak sendirian dan kamu nggak sedang dihakimi di sini. Yuk kita ubah rasa malas itu jadi misi seru 7 hari dari langkah paling kecil!"
+                        </p>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="flex flex-col gap-3 pt-1">
+                        ${hasSaved ? `
+                            <button onclick="navigateTo('map')" class="btn-game btn-mint text-white font-game text-base sm:text-lg font-bold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2">
+                                <span>▶️</span> Lanjutkan Petualangan (${gameState.playerName})
+                            </button>
+                            <button onclick="navigateTo('setup')" class="btn-game btn-white text-sky-700 font-game text-sm font-bold py-3 px-5 rounded-2xl flex items-center justify-center gap-2">
+                                <span>🧬</span> Cek Ulang Level Mager & Karakter
+                            </button>
+                        ` : `
+                            <button onclick="quizStep = 0; quizMonsters = []; navigateTo('setup')" class="btn-game btn-blue text-white font-game text-base sm:text-lg font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 pulse-active">
+                                <span>🚀</span> Mulai Petualangan
+                            </button>
+                            <button onclick="quickDemoMap()" class="btn-game btn-white text-slate-700 font-game text-sm font-bold py-3 px-5 rounded-2xl flex items-center justify-center gap-2">
+                                <span>🗺️</span> Lihat Peta 7 Level Misi
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function quickDemoMap() {
+            if (!gameState.profileCreated) {
+                gameState.profileCreated = true;
+                gameState.playerName = 'Siswa SMAN 4';
+                gameState.avatarId = 'pejuang_pagi';
+                saveState();
+            }
+            navigateTo('map');
+        }
+
+        /* --- SCREEN 2: CHARACTER SETUP & CEK LEVEL MAGER --- */
+        function renderSetupScreen(container) {
+            if (quizStep === 0) {
+                // Step 0: Name & Avatar Selection
+                container.innerHTML = `
+                    <div class="animate-pop flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <button onclick="navigateTo('start')" class="text-xs font-extrabold text-slate-500 hover:text-sky-600 flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-xl">
+                                ← Kembali
+                            </button>
+                            <span class="text-xs font-extrabold text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                                Tahap 1/2: Pilih Karakter
+                            </span>
+                        </div>
+
+                        <div>
+                            <h2 class="font-game text-xl sm:text-2xl font-bold text-slate-900">Siapkan Karaktermu!</h2>
+                            <p class="text-xs sm:text-sm text-slate-600">Pilih avatar yang paling menggambarkan gaya belajarmu dan tulis nama panggilanmu.</p>
+                        </div>
+
+                        <!-- Name Input -->
+                        <div class="bg-white border-2 border-sky-200 rounded-2xl p-3.5 shadow-xs">
+                            <label for="player-name-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+                                ✏️ Nama Panggilan Kamu:
+                            </label>
+                            <input type="text" id="player-name-input" maxlength="20" value="${gameState.playerName}" placeholder="Contoh: Andi / Siti / Rian..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-slate-800 text-sm bg-slate-50">
+                        </div>
+
+                        <!-- 3 Avatar Choices -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-extrabold text-slate-700">🎭 Pilih 1 Avatar Karakter:</div>
+                            ${AVATARS.map(av => {
+                                const isSelected = selectedAvatarTemp === av.id;
+                                return `
+                                    <div onclick="selectAvatar('${av.id}')" class="cursor-pointer rounded-2xl p-3.5 border-2 transition-all flex items-center gap-3.5 ${isSelected ? 'border-sky-500 bg-sky-50/90 shadow-md scale-[1.01]' : 'border-slate-200 bg-white hover:border-sky-300'}">
+                                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${av.color} flex items-center justify-center text-3xl shadow-sm shrink-0">
+                                            ${av.emoji}
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between gap-1">
+                                                <h3 class="font-game font-bold text-base text-slate-800">${av.name}</h3>
+                                                ${isSelected ? '<span class="text-xs font-extrabold bg-sky-600 text-white px-2 py-0.5 rounded-full">Dipilih ✓</span>' : ''}
+                                            </div>
+                                            <div class="text-[11px] font-extrabold text-sky-600 mb-0.5">${av.role}</div>
+                                            <p class="text-xs text-slate-600 leading-snug">${av.desc}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <button onclick="proceedToDiagnosticQuiz()" class="btn-game btn-blue text-white font-game text-base font-bold py-3.5 px-6 rounded-2xl mt-1">
+                            Lanjut: Cek Level Mager →
+                        </button>
+                    </div>
+                `;
+            } else if (quizStep <= DIAGNOSTIC_QUESTIONS.length) {
+                // Step 1..5: Diagnostic Questions
+                const qIndex = quizStep - 1;
+                const qData = DIAGNOSTIC_QUESTIONS[qIndex];
+                const progressPct = (quizStep / DIAGNOSTIC_QUESTIONS.length) * 100;
+
+                container.innerHTML = `
+                    <div class="animate-pop flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <button onclick="quizStep--; renderSetupScreen(document.getElementById('screen-container'))" class="text-xs font-extrabold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
+                                ← Sebelumnya
+                            </button>
+                            <span class="text-xs font-extrabold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                                Cek Level Mager (${quizStep}/${DIAGNOSTIC_QUESTIONS.length})
+                            </span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-3xl p-4 shadow-xs">
+                            <div class="text-xs font-extrabold text-sky-600 uppercase tracking-wider mb-1">🔍 Pertanyaan Refleksi #${quizStep}</div>
+                            <h2 class="font-game text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+                                ${qData.q}
+                            </h2>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            ${qData.options.map((opt, idx) => `
+                                <button onclick="answerDiagnostic(${idx})" class="btn-game btn-white text-left p-4 rounded-2xl hover:border-sky-400 hover:bg-sky-50/50 flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-700 font-game font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                                        ${['A', 'B', 'C'][idx]}
+                                    </span>
+                                    <span class="text-sm font-bold text-slate-700 leading-snug">${opt.text}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Diagnostic Result Summary
+                const avatar = AVATARS.find(a => a.id === gameState.avatarId) || AVATARS[0];
+                container.innerHTML = `
+                    <div class="animate-pop flex flex-col gap-4 text-center">
+                        <div class="inline-block mx-auto bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3.5 py-1 rounded-full border border-emerald-300">
+                            ✅ Analisis Karakter Selesai!
+                        </div>
+
+                        <div class="bg-white border-2 border-sky-200 rounded-3xl p-5 shadow-md space-y-3">
+                            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br ${avatar.color} flex items-center justify-center text-5xl shadow-md">
+                                ${avatar.emoji}
+                            </div>
+                            <div>
+                                <h2 class="font-game text-2xl font-bold text-slate-900">${gameState.playerName}</h2>
+                                <div class="text-xs font-extrabold text-sky-600">${avatar.name} • ${avatar.role}</div>
+                            </div>
+
+                            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-left">
+                                <div class="text-[11px] font-extrabold text-rose-600 uppercase">👾 Target Monster Utama Kamu:</div>
+                                <div class="font-game font-bold text-base text-rose-900 mt-0.5">${gameState.monsterType}</div>
+                                <p class="text-xs text-rose-700 mt-1">
+                                    Tenang! Monster ini bisa dikalahkan lewat 7 misi harian mikro yang sudah disiapkan Guru BK.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+                                    <div class="text-[11px] font-extrabold text-emerald-700">⚡ Energi Awal</div>
+                                    <div class="font-game text-xl font-bold text-emerald-600">60 / 100</div>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+                                    <div class="text-[11px] font-extrabold text-amber-700">⭐ Bonus XP Awal</div>
+                                    <div class="font-game text-xl font-bold text-amber-600">+100 XP</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="navigateTo('map')" class="btn-game btn-mint text-white font-game text-base sm:text-lg font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 pulse-active">
+                            <span>🗺️</span> Masuk ke Peta 7 Level Misi
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function selectAvatar(id) {
+            SoundFX.click();
+            selectedAvatarTemp = id;
+            renderSetupScreen(document.getElementById('screen-container'));
+        }
+
+        function proceedToDiagnosticQuiz() {
+            const input = document.getElementById('player-name-input');
+            const nameVal = input ? input.value.trim() : '';
+            if (!nameVal) {
+                SoundFX.bad();
+                showModal('✏️', 'Isi Nama Dulu Yuk!', 'Tulis nama panggilanmu supaya Guru BK bisa mencantumkannya di sertifikat kelulusan nanti.', [
+                    { text: 'Oke, Siap!', class: 'btn-blue text-white', action: closeModal }
+                ]);
+                return;
+            }
+            SoundFX.click();
+            gameState.playerName = nameVal;
+            gameState.avatarId = selectedAvatarTemp;
+            quizStep = 1;
+            quizMonsters = [];
+            renderSetupScreen(document.getElementById('screen-container'));
+        }
+
+        function answerDiagnostic(optionIdx) {
+            const qData = DIAGNOSTIC_QUESTIONS[quizStep - 1];
+            const chosen = qData.options[optionIdx];
+            quizMonsters.push(chosen.monster);
+            SoundFX.click();
+
+            if (quizStep < DIAGNOSTIC_QUESTIONS.length) {
+                quizStep++;
+                renderSetupScreen(document.getElementById('screen-container'));
+            } else {
+                // Find most frequent monster
+                const counts = {};
+                let topMonster = quizMonsters[0];
+                let maxC = 0;
+                quizMonsters.forEach(m => {
+                    counts[m] = (counts[m] || 0) + 1;
+                    if (counts[m] > maxC) {
+                        maxC = counts[m];
+                        topMonster = m;
+                    }
+                });
+
+                gameState.profileCreated = true;
+                gameState.monsterType = topMonster;
+                if (gameState.xp < 100) gameState.xp = 100;
+                if (gameState.energy < 60) gameState.energy = 60;
+                saveState();
+                SoundFX.levelUp();
+                quizStep++;
+                renderSetupScreen(document.getElementById('screen-container'));
+            }
+        }
+
+        /* --- SCREEN 3: 7-LEVEL MISSION MAP --- */
+        function renderMapScreen(container) {
+            const completedCount = Object.keys(gameState.completedLevels).length;
+
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col gap-4">
+                    <!-- Header Banner -->
+                    <div class="bg-gradient-to-r from-blue-600 to-sky-500 text-white rounded-3xl p-4 shadow-md">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
+                                🗺️ Peta Petualangan 7 Hari
+                            </span>
+                            <span class="text-xs font-extrabold bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full">
+                                ${completedCount}/7 Misi Selesai
+                            </span>
+                        </div>
+                        <h2 class="font-game text-xl font-bold leading-snug">Pilih Misi Harianmu!</h2>
+                        <p class="text-xs text-sky-100 mt-0.5">
+                            Target Monster: <strong class="text-amber-200">${gameState.monsterType}</strong>
+                        </p>
+                    </div>
+
+                    <!-- Mini-Game Quick Banner (Highlighted after Level 3) -->
+                    <div onclick="navigateTo('minigame')" class="cursor-pointer bg-gradient-to-r from-amber-50 to-orange-50 border-2 ${gameState.unlockedLevel >= 4 ? 'border-amber-400 pulse-active' : 'border-amber-200'} rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:shadow-md transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+                                ⚡
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-game font-bold text-sm text-slate-800">Mini-Game: Lawan Distraksi</span>
+                                    ${gameState.unlockedLevel >= 4 && !gameState.miniGamePlayed ? '<span class="text-[10px] font-extrabold bg-rose-500 text-white px-2 py-0.5 rounded-full">BARU!</span>' : ''}
+                                </div>
+                                <p class="text-xs text-slate-600">Tantangan ketangkasan 30 detik + Bonus XP!</p>
+                            </div>
+                        </div>
+                        <span class="font-game font-bold text-xs bg-amber-500 text-white px-3 py-1.5 rounded-xl shrink-0">
+                            Main →
+                        </span>
+                    </div>
+
+                    <!-- 7 Levels Path -->
+                    <div class="space-y-3">
+                        ${LEVELS_DATA.map(lvl => {
+                            const isCompleted = !!gameState.completedLevels[lvl.day];
+                            const isUnlocked = lvl.day <= gameState.unlockedLevel;
+                            const isCurrent = lvl.day === gameState.unlockedLevel && !isCompleted;
+
+                            let cardStyle = 'bg-slate-100/80 border-slate-200 opacity-75';
+                            let badgeBg = 'bg-slate-300 text-slate-600';
+                            let statusLabel = '🔒 Terkunci';
+
+                            if (isCompleted) {
+                                cardStyle = 'bg-emerald-50/80 border-emerald-300 hover:border-emerald-400 cursor-pointer';
+                                badgeBg = 'bg-emerald-500 text-white';
+                                statusLabel = '✅ Selesai';
+                            } else if (isUnlocked) {
+                                cardStyle = 'bg-white border-sky-400 shadow-md hover:border-sky-500 cursor-pointer ring-2 ring-sky-200';
+                                badgeBg = 'bg-blue-600 text-white';
+                                statusLabel = '▶️ Mulai Misi';
+                            }
+
+                            return `
+                                <div onclick="handleLevelCardClick(${lvl.day}, ${isUnlocked})" class="rounded-2xl p-3.5 border-2 transition-all flex items-center gap-3.5 ${cardStyle}">
+                                    <div class="w-12 h-12 rounded-2xl ${badgeBg} font-game font-bold flex flex-col items-center justify-center shrink-0 shadow-xs">
+                                        <span class="text-[10px] uppercase leading-none opacity-90">Hari</span>
+                                        <span class="text-lg leading-tight">${lvl.day}</span>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                                            <span class="text-[10px] font-extrabold text-rose-600 truncate">👾 ${lvl.monsterName}</span>
+                                            <span class="text-[11px] font-extrabold ${isCompleted ? 'text-emerald-700' : isUnlocked ? 'text-blue-600' : 'text-slate-500'} shrink-0">
+                                                ${statusLabel}
+                                            </span>
+                                        </div>
+                                        <h3 class="font-game font-bold text-base text-slate-800 truncate">${lvl.title}</h3>
+                                        <p class="text-xs text-slate-600 truncate">${lvl.subtitle}</p>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${completedCount === 7 ? `
+                        <button onclick="navigateTo('dashboard')" class="btn-game btn-gold text-slate-900 font-game text-base font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 mt-2">
+                            <span>🎓</span> Lihat Sertifikat & Lencana Kelulusan!
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function handleLevelCardClick(day, isUnlocked) {
+            if (!isUnlocked) {
+                SoundFX.bad();
+                showModal('🔒', 'Level Masih Terkunci', `Selesaikan dulu <strong>Hari ke-${gameState.unlockedLevel}</strong> untuk membuka misi Hari ke-${day} ya!`, [
+                    { text: 'Siap, Lanjut Misi Aktif!', class: 'btn-blue text-white', action: closeModal }
+                ]);
+                return;
+            }
+            navigateTo('level', day);
+        }
+
+        /* --- SCREEN 4: INTERACTIVE BRANCHING LEVEL SCREEN --- */
+        function renderLevelScreen(container, dayNum) {
+            const lvl = LEVELS_DATA.find(l => l.day === dayNum) || LEVELS_DATA[0];
+
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col gap-3.5">
+                    <!-- Top Level Breadcrumb -->
+                    <div class="flex items-center justify-between">
+                        <button onclick="navigateTo('map')" class="text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl">
+                            ← Peta Level
+                        </button>
+                        <span class="text-xs font-extrabold bg-blue-100 text-blue-800 px-3 py-1 rounded-full border border-blue-200">
+                            Hari ${lvl.day} dari 7
+                        </span>
+                    </div>
+
+                    <!-- Level Title & Monster Tag -->
+                    <div>
+                        <div class="inline-flex items-center gap-1 text-[11px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full mb-1">
+                            👾 Lawan: ${lvl.monsterName}
+                        </div>
+                        <h2 class="font-game text-xl sm:text-2xl font-bold text-slate-900 leading-tight">${lvl.title}</h2>
+                        <p class="text-xs font-bold text-sky-600">${lvl.subtitle}</p>
+                    </div>
+
+                    <!-- Custom Scene Illustration -->
+                    <div>
+                        ${getSceneSVG(lvl.sceneType)}
+                    </div>
+
+                    <!-- Narrative Scenario Card -->
+                    <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 shadow-xs">
+                        <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">📖 Situasi Tantangan:</div>
+                        <p class="text-sm sm:text-[15px] font-semibold text-slate-800 leading-relaxed">
+                            ${lvl.story}
+                        </p>
+                    </div>
+
+                    <!-- 3 Thumb-Friendly Decision Buttons -->
+                    <div id="choices-container" class="flex flex-col gap-2.5">
+                        <div class="text-xs font-extrabold text-slate-600 px-1">👇 Pilih Keputusanmu:</div>
+                        ${lvl.choices.map((c, idx) => `
+                            <button onclick="selectLevelChoice(${lvl.day}, ${idx})" class="btn-game btn-white text-left p-3.5 sm:p-4 rounded-2xl hover:border-sky-400 hover:bg-sky-50/60 flex items-start gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white font-game font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                                    ${c.label}
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+                                    ${c.text}
+                                </span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Feedback Box (Appears after choice) -->
+                    <div id="level-feedback-box" class="hidden"></div>
+                </div>
+            `;
+        }
+
+        function selectLevelChoice(dayNum, choiceIdx) {
+            const lvl = LEVELS_DATA.find(l => l.day === dayNum);
+            const choice = lvl.choices[choiceIdx];
+
+            if (choice.type === 'best') SoundFX.levelUp();
+            else if (choice.type === 'good') SoundFX.good();
+            else SoundFX.bad();
+
+            const alreadyCompleted = !!gameState.completedLevels[dayNum];
+
+            // Apply Energy & XP changes
+            gameState.energy = Math.max(10, Math.min(100, gameState.energy + choice.energy));
+            if (!alreadyCompleted) {
+                gameState.xp += choice.xp;
+            } else if (choice.type === 'best' && gameState.completedLevels[dayNum].type !== 'best') {
+                // Allow improving score on replay
+                gameState.xp += 40;
+            }
+
+            gameState.completedLevels[dayNum] = {
+                choice: choice.label,
+                type: choice.type
+            };
+
+            if (gameState.unlockedLevel === dayNum && dayNum < 7) {
+                gameState.unlockedLevel = dayNum + 1;
+            }
+
+            // Unlock Level Badge if good or best
+            if (choice.type === 'best' || choice.type === 'good') {
+                unlockBadge(lvl.badgeId);
+            }
+
+            saveState();
+
+            // Disable choice buttons and highlight chosen
+            const choicesEl = document.getElementById('choices-container');
+            choicesEl.innerHTML = `
+                <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3 text-xs font-bold text-slate-700">
+                    <span class="text-blue-600 font-extrabold">Pilihanmu (${choice.label}):</span> ${choice.text}
+                </div>
+            `;
+
+            // Show Empathetic Guru BK Feedback Card
+            const feedbackBox = document.getElementById('level-feedback-box');
+            feedbackBox.classList.remove('hidden');
+
+            let bannerColor = 'bg-emerald-50 border-emerald-300 text-emerald-900';
+            let badgeText = `⚡ +${choice.energy}% Energi  |  ⭐ +${alreadyCompleted ? 0 : choice.xp} XP`;
+            let headerIcon = '🌟';
+            let headerTitle = 'Keputusan Keren!';
+
+            if (choice.type === 'good') {
+                bannerColor = 'bg-sky-50 border-sky-300 text-sky-900';
+                headerIcon = '👍';
+                headerTitle = 'Langkah Positif!';
+            } else if (choice.type === 'bad') {
+                bannerColor = 'bg-rose-50 border-rose-300 text-rose-900';
+                badgeText = `⚡ ${choice.energy}% Energi  |  ⭐ +${alreadyCompleted ? 0 : choice.xp} XP`;
+                headerIcon = '💡';
+                headerTitle = 'Refleksi dari Guru BK';
+            }
+
+            const isAfterLevel3 = dayNum === 3 && !gameState.miniGamePlayed;
+            const nextActionBtn = dayNum < 7
+                ? (isAfterLevel3
+                    ? `<button onclick="navigateTo('minigame')" class="btn-game btn-gold text-slate-900 font-game text-sm sm:text-base font-bold py-3.5 px-5 rounded-2xl w-full">⚡ Tantangan Spesial: Mini-Game Lawan Distraksi →</button>`
+                    : `<button onclick="navigateTo('level', ${dayNum + 1})" class="btn-game btn-mint text-white font-game text-sm sm:text-base font-bold py-3.5 px-5 rounded-2xl w-full">Lanjut ke Hari ${dayNum + 1} →</button>`)
+                : `<button onclick="navigateTo('dashboard')" class="btn-game btn-gold text-slate-900 font-game text-sm sm:text-base font-bold py-3.5 px-5 rounded-2xl w-full">🏆 Klaim Lencana & Sertifikat Kelulusan →</button>`;
+
+            feedbackBox.innerHTML = `
+                <div class="animate-pop border-2 ${bannerColor} rounded-3xl p-4 shadow-md space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">${headerIcon}</span>
+                            <h3 class="font-game font-bold text-base">${headerTitle}</h3>
+                        </div>
+                        <span class="text-[11px] font-extrabold bg-white/80 px-2.5 py-1 rounded-full border border-black/10">
+                            ${badgeText}
+                        </span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm leading-relaxed font-semibold">
+                        ${choice.feedback}
+                    </p>
+
+                    <div class="flex flex-col gap-2 pt-1">
+                        ${nextActionBtn}
+                        ${choice.type === 'bad' ? `
+                            <button onclick="renderLevelScreen(document.getElementById('screen-container'), ${dayNum})" class="btn-game btn-white text-slate-700 font-game text-xs font-bold py-2.5 px-4 rounded-xl w-full">
+                                🔄 Coba Pilih Strategi Lain
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- SCREEN 5: MINI-GAME LAWAN DISTRAKSI (30s TIMER) --- */
+        let mgScore = 0;
+        let mgTimeLeft = 30;
+        let mgDeck = [];
+
+        function renderMiniGameScreen(container) {
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <button onclick="navigateTo('map')" class="text-xs font-extrabold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+                            ← Peta Misi
+                        </button>
+                        <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1 rounded-full border border-amber-300">
+                            Rekor Terbaik: ${gameState.miniGameBestScore} Poin
+                        </span>
+                    </div>
+
+                    <div id="minigame-stage" class="bg-white border-2 border-amber-300 rounded-3xl p-5 shadow-md text-center space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400 text-white flex items-center justify-center text-4xl shadow-sm animate-float">
+                            ⚡
+                        </div>
+                        <div>
+                            <h2 class="font-game text-2xl font-bold text-slate-900">Mini-Game: Lawan Distraksi!</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                Dalam <strong>30 detik</strong>, klik kartu <strong>Kebiasaan Fokus & Baik</strong> (hijau/positif) sebanyak mungkin, dan <strong>JANGAN KLIK</strong> Monster Distraksi (seperti bolos atau scroll medsos)!
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-left text-xs">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 font-bold text-emerald-800">
+                                ✅ Kebiasaan Baik: <span class="block text-emerald-600">+10 Poin</span>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 font-bold text-rose-800">
+                                ❌ Monster Distraksi: <span class="block text-rose-600">-5 Poin</span>
+                            </div>
+                        </div>
+
+                        <button onclick="startMiniGame()" class="btn-game btn-gold text-slate-900 font-game text-base sm:text-lg font-bold py-4 px-6 rounded-2xl w-full">
+                            🎮 Mulai Tantangan 30 Detik!
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startMiniGame() {
+            SoundFX.levelUp();
+            mgScore = 0;
+            mgTimeLeft = 30;
+            refreshMiniGameGrid();
+
+            miniGameInterval = setInterval(() => {
+                mgTimeLeft--;
+                const timerEl = document.getElementById('mg-timer');
+                if (timerEl) timerEl.textContent = `${mgTimeLeft}d`;
+
+                if (mgTimeLeft <= 0) {
+                    clearInterval(miniGameInterval);
+                    miniGameInterval = null;
+                    finishMiniGame();
+                }
+            }, 1000);
+        }
+
+        function refreshMiniGameGrid() {
+            const stage = document.getElementById('minigame-stage');
+            if (!stage) return;
+
+            // Pick 3 good and 3 bad shuffled
+            const goods = [...MINIGAME_CARDS.filter(c => c.good)].sort(() => Math.random() - 0.5).slice(0, 3);
+            const bads = [...MINIGAME_CARDS.filter(c => !c.good)].sort(() => Math.random() - 0.5).slice(0, 3);
+            mgDeck = [...goods, ...bads].sort(() => Math.random() - 0.5);
+
+            stage.innerHTML = `
+                <div class="flex items-center justify-between bg-slate-900 text-white rounded-2xl px-4 py-2.5">
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase text-slate-400 font-bold">Sisa Waktu</div>
+                        <div id="mg-timer" class="font-game text-xl font-bold text-amber-400">${mgTimeLeft}d</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] uppercase text-slate-400 font-bold">Skor Fokus</div>
+                        <div id="mg-score" class="font-game text-xl font-bold text-emerald-400">${mgScore}</div>
+                    </div>
+                </div>
+
+                <div class="text-xs font-extrabold text-sky-700">
+                    👆 Tap semua Kebiasaan Baik, hindari Monster Distraksi!
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    ${mgDeck.map((card, idx) => `
+                        <button onclick="tapMiniGameCard(${idx}, this)" class="btn-game btn-white p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 min-h-[88px] border-2 border-sky-200 hover:border-sky-400">
+                            <span class="text-2xl">${card.icon}</span>
+                            <span class="text-xs font-extrabold text-slate-800 leading-tight">${card.text}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function tapMiniGameCard(idx, btnEl) {
+            if (mgTimeLeft <= 0) return;
+            const card = mgDeck[idx];
+            if (!card || btnEl.disabled) return;
+            btnEl.disabled = true;
+
+            if (card.good) {
+                SoundFX.good();
+                mgScore += 10;
+                btnEl.className = 'p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 min-h-[88px] bg-emerald-500 text-white border-2 border-emerald-600 scale-95 transition';
+                btnEl.innerHTML = `<span class="text-2xl">✅</span><span class="text-xs font-extrabold">+10 Fokus!</span>`;
+            } else {
+                SoundFX.bad();
+                mgScore = Math.max(0, mgScore - 5);
+                btnEl.className = 'p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 min-h-[88px] bg-rose-500 text-white border-2 border-rose-600 scale-95 transition';
+                btnEl.innerHTML = `<span class="text-2xl">👾</span><span class="text-xs font-extrabold">Distraksi! -5</span>`;
+            }
+
+            const scoreEl = document.getElementById('mg-score');
+            if (scoreEl) scoreEl.textContent = mgScore;
+
+            // Check if all 3 good cards tapped -> refresh board!
+            const remainingGood = document.querySelectorAll('#minigame-stage button:not([disabled])');
+            let stillHasGood = false;
+            remainingGood.forEach((b) => {
+                const txt = b.textContent;
+                if (MINIGAME_CARDS.some(c => c.good && txt.includes(c.text))) {
+                    stillHasGood = true;
+                }
+            });
+
+            if (!stillHasGood) {
+                setTimeout(() => {
+                    if (mgTimeLeft > 0) refreshMiniGameGrid();
+                }, 250);
+            }
+        }
+
+        function finishMiniGame() {
+            SoundFX.levelUp();
+            const earnedXP = Math.max(50, mgScore);
+            gameState.xp += earnedXP;
+            gameState.energy = Math.min(100, gameState.energy + 10);
+            gameState.miniGamePlayed = true;
+            if (mgScore > gameState.miniGameBestScore) {
+                gameState.miniGameBestScore = mgScore;
+            }
+            if (mgScore >= 30) {
+                unlockBadge('penakluk_distraksi');
+            }
+            saveState();
+
+            const stage = document.getElementById('minigame-stage');
+            if (!stage) return;
+
+            stage.innerHTML = `
+                <div class="animate-pop space-y-4">
+                    <div class="text-5xl">🏆</div>
+                    <div>
+                        <h3 class="font-game text-2xl font-bold text-slate-900">Waktu Habis!</h3>
+                        <p class="text-xs text-slate-600">Hebat! Kamu berhasil menyortir kebiasaan belajar dengan cepat.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3">
+                            <div class="text-[11px] font-extrabold text-amber-700">Skor Fokus</div>
+                            <div class="font-game text-2xl font-bold text-amber-600">${mgScore}</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3">
+                            <div class="text-[11px] font-extrabold text-emerald-700">Bonus Hadiah</div>
+                            <div class="font-game text-2xl font-bold text-emerald-600">+${earnedXP} XP</div>
+                        </div>
+                    </div>
+
+                    ${mgScore >= 30 ? `
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5 text-xs font-extrabold text-sky-800">
+                            ⚡ Lencana Terbuka: "Penakluk Distraksi"!
+                        </div>
+                    ` : ''}
+
+                    <div class="flex flex-col gap-2">
+                        <button onclick="navigateTo('map')" class="btn-game btn-mint text-white font-game text-base font-bold py-3.5 px-5 rounded-2xl">
+                            Lanjut ke Peta Misi →
+                        </button>
+                        <button onclick="startMiniGame()" class="btn-game btn-white text-slate-700 font-game text-sm font-bold py-2.5 px-5 rounded-2xl">
+                            🔄 Main Lagi untuk Skor Lebih Tinggi
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- SCREEN 6: DASHBOARD PROGRES, LENCANA & SERTIFIKAT --- */
+        function renderDashboardScreen(container) {
+            const avatar = AVATARS.find(a => a.id === gameState.avatarId) || AVATARS[0];
+            const completedCount = Object.keys(gameState.completedLevels).length;
+            const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col gap-4">
+                    <div>
+                        <h2 class="font-game text-xl sm:text-2xl font-bold text-slate-900">🏆 Dashboard & Lencana</h2>
+                        <p class="text-xs text-slate-600">Pantau pencapaian 7-Day Quest dan unduh/screenshot sertifikat misimu!</p>
+                    </div>
+
+                    <!-- Stats Summary -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-center">
+                            <div class="text-lg">⭐</div>
+                            <div class="font-game text-lg font-bold text-amber-700">${gameState.xp}</div>
+                            <div class="text-[10px] font-extrabold text-amber-800 uppercase">Total XP</div>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-center">
+                            <div class="text-lg">⚡</div>
+                            <div class="font-game text-lg font-bold text-emerald-700">${gameState.energy}%</div>
+                            <div class="text-[10px] font-extrabold text-emerald-800 uppercase">Energi</div>
+                        </div>
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center">
+                            <div class="text-lg">📅</div>
+                            <div class="font-game text-lg font-bold text-sky-700">${completedCount}/7</div>
+                            <div class="text-[10px] font-extrabold text-sky-800 uppercase">Hari Misi</div>
+                        </div>
+                    </div>
+
+                    <!-- 7-Day Habit Tracker Visual Strip -->
+                    <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 shadow-xs">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="font-game font-bold text-sm text-slate-800">📋 7-Day Habit Tracker</span>
+                            <span class="text-[11px] font-extrabold text-sky-600">${Math.round((completedCount/7)*100)}% Tuntas</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5">
+                            ${[1,2,3,4,5,6,7].map(d => {
+                                const done = !!gameState.completedLevels[d];
+                                return `
+                                    <div onclick="handleLevelCardClick(${d}, ${d <= gameState.unlockedLevel})" class="cursor-pointer rounded-xl py-2 flex flex-col items-center border ${done ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                                        <span class="text-[9px] font-extrabold">H${d}</span>
+                                        <span class="text-sm mt-0.5">${done ? '✓' : '•'}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Badges Gallery -->
+                    <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 shadow-xs">
+                        <h3 class="font-game font-bold text-sm text-slate-800 mb-3">🎖️ Galeri Lencana (${gameState.badges.length}/${BADGES_DATA.length})</h3>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            ${BADGES_DATA.map(b => {
+                                const unlocked = gameState.badges.includes(b.id);
+                                return `
+                                    <div class="rounded-2xl p-3 border ${unlocked ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-55'} flex items-start gap-2.5">
+                                        <div class="text-2xl shrink-0">${unlocked ? b.icon : '🔒'}</div>
+                                        <div class="min-w-0">
+                                            <div class="font-game font-bold text-xs text-slate-800 truncate">${b.name}</div>
+                                            <p class="text-[10px] text-slate-600 leading-tight mt-0.5">${b.desc}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Completion Certificate Card (Screenshot-Ready for Guru BK) -->
+                    <div class="cert-border border-4 border-amber-400 rounded-3xl p-5 shadow-lg text-center relative overflow-hidden">
+                        <div class="bg-white/95 backdrop-blur-xs rounded-2xl p-4 border border-amber-200 space-y-2.5">
+                            <div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-700">
+                                Layanan Bimbingan dan Konseling • SMAN 4 Jeneponto
+                            </div>
+                            <h3 class="font-game text-lg sm:text-xl font-bold text-slate-900">
+                                🎓 SERTIFIKAT MISI ANTI-MAGER
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Diberikan dengan bangga kepada:</p>
+
+                            <div class="py-1">
+                                <div class="text-3xl mb-1">${avatar.emoji}</div>
+                                <div class="font-game text-xl font-bold text-blue-700 underline decoration-amber-400 decoration-2 underline-offset-4">
+                                    ${gameState.playerName || 'Pejuang Belajar'}
+                                </div>
+                                <div class="text-[11px] font-extrabold text-slate-600 mt-1">
+                                    Predikat: ${avatar.name} • Skor ${gameState.xp} XP
+                                </div>
+                            </div>
+
+                            <p class="text-[11px] text-slate-600 leading-snug">
+                                Telah menyelesaikan <strong>${completedCount} dari 7 Hari</strong> tantangan membangun kebiasaan belajar dari nol dan melawan monster distraksi.
+                            </p>
+
+                            <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-bold">
+                                <span>Tanggal: ${todayStr}</span>
+                                <span>Guru BK: Inda Wahyuni Said, S.Pd</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-center text-xs font-bold text-sky-800">
+                        📸 <strong>Tips Bukti Misi:</strong> Silakan <em>screenshot</em> kartu sertifikat di atas untuk ditunjukkan kepada Guru BK!
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- SCREEN 7: POJOK KONSELING BK & REFLEKSI DIRI --- */
+        function renderCounselingScreen(container) {
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col gap-4">
+                    <div>
+                        <h2 class="font-game text-xl sm:text-2xl font-bold text-slate-900">💬 Pojok Konseling & Refleksi</h2>
+                        <p class="text-xs text-slate-600">Ruang aman untuk merangkum komitmen belajarmu atau terhubung dengan Guru BK.</p>
+                    </div>
+
+                    <!-- Interactive Self-Reflection Form -->
+                    <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 shadow-xs space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">✍️</span>
+                            <h3 class="font-game font-bold text-base text-slate-800">Lembar Refleksi Diri</h3>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">
+                                1. Satu kebiasaan kecil yang paling siap kamu mulai besok:
+                            </label>
+                            <select id="refl-commitment" class="w-full p-2.5 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 focus:border-sky-500 focus:outline-none">
+                                <option value="Mulai belajar 5 menit setiap malam sebelum buka medsos" ${gameState.reflection.commitment.includes('5 menit') ? 'selected' : ''}>⏱️ Mulai belajar 5 menit setiap malam sebelum buka medsos</option>
+                                <option value="Mengaktifkan mode Jangan Ganggu (DND) saat jam belajar" ${gameState.reflection.commitment.includes('DND') ? 'selected' : ''}>📵 Mengaktifkan mode Jangan Ganggu (DND) saat jam belajar</option>
+                                <option value="Hadir tepat waktu dan tidak membolos jam pelajaran" ${gameState.reflection.commitment.includes('membolos') ? 'selected' : ''}>🏫 Hadir tepat waktu dan tidak membolos jam pelajaran</option>
+                                <option value="Mencatat 3 poin penting saat merasa bosan di kelas" ${gameState.reflection.commitment.includes('3 poin') ? 'selected' : ''}>📝 Mencatat 3 poin penting saat merasa bosan di kelas</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">
+                                2. Catatan singkat atau pesan untuk dirimu / Guru BK:
+                            </label>
+                            <textarea id="refl-note" rows="3" placeholder="Tulis perasaanmu setelah bermain atau kendala belajar yang masih kamu rasakan..."
+                                class="w-full p-3 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 focus:border-sky-500 focus:outline-none">${gameState.reflection.note || ''}</textarea>
+                        </div>
+
+                        <button onclick="saveReflectionData()" class="btn-game btn-blue text-white font-game text-sm font-bold py-3 px-4 rounded-2xl w-full">
+                            💾 Simpan Refleksi Saya
+                        </button>
+                    </div>
+
+                    <!-- Pojok Konseling BK (SOS Button) -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-300 rounded-3xl p-4 shadow-md space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+                                👩‍🏫
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-full">
+                                    SOS Ruang Aman BK
+                                </span>
+                                <h3 class="font-game font-bold text-base text-slate-900 mt-0.5">SMAN 4 Jeneponto</h3>
+                                <div class="text-xs font-bold text-emerald-800">Inda Wahyuni Said, S.Pd</div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            "Kalau kamu masih merasa kesulitan mengejar pelajaran, ada masalah pertemanan, atau butuh teman cerita yang menjaga kerahasiaanmu, pintu Ruang BK selalu terbuka untukmu."
+                        </p>
+
+                        <button onclick="openCounselingSOS()" class="btn-game btn-mint text-white font-game text-sm sm:text-base font-bold py-3.5 px-5 rounded-2xl w-full flex items-center justify-center gap-2">
+                            <span>🆘</span> Jadwalkan / Hubungi Guru BK
+                        </button>
+                    </div>
+
+                    <!-- Reset Game Button -->
+                    <button onclick="resetAllProgress()" class="btn-game btn-white text-rose-600 font-game text-xs font-bold py-3 px-4 rounded-2xl w-full mt-1">
+                        🔄 Main Lagi dari Awal (Reset Progres)
+                    </button>
+                </div>
+            `;
+        }
+
+        function saveReflectionData() {
+            const commEl = document.getElementById('refl-commitment');
+            const noteEl = document.getElementById('refl-note');
+            if (commEl) gameState.reflection.commitment = commEl.value;
+            if (noteEl) gameState.reflection.note = noteEl.value.trim();
+            saveState();
+            SoundFX.good();
+
+            showModal(
+                '✅',
+                'Refleksi Tersimpan!',
+                `Komitmenmu: <strong>"${gameState.reflection.commitment}"</strong> telah tercatat. Kamu juga bisa menyalin ringkasan ini untuk dikirim ke Guru BK!`,
+                [
+                    {
+                        text: '📋 Salin Ringkasan Refleksi',
+                        class: 'btn-blue text-white',
+                        action: () => {
+                            copyReflectionSummary();
+                            closeModal();
+                        }
+                    },
+                    {
+                        text: 'Tutup',
+                        class: 'btn-white text-slate-700',
+                        action: closeModal
+                    }
+                ]
+            );
+        }
+
+        function copyReflectionSummary() {
+            const completedCount = Object.keys(gameState.completedLevels).length;
+            const summaryText = `LAPORAN MISI ANTI-MAGER QUEST (SMAN 4 JENEPONTO)\nNama: ${gameState.playerName}\nMonster Utama: ${gameState.monsterType}\nProgres: ${completedCount}/7 Hari (${gameState.xp} XP)\nKomitmen Belajar: ${gameState.reflection.commitment}\nCatatan: ${gameState.reflection.note || '-'}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = summaryText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(tempArea);
+            SoundFX.good();
+        }
+
+        function openCounselingSOS() {
+            SoundFX.click();
+            showModal(
+                '🤝',
+                'Pojok Konseling BK SMAN 4 Jeneponto',
+                `Halo <strong>${gameState.playerName || 'Siswa'}</strong>! Kamu dapat langsung menemui <strong>Ibu Inda Wahyuni Said, S.Pd</strong> di Ruang Bimbingan dan Konseling (BK) pada jam istirahat/layanan, atau salin format pesan janji konseling di bawah ini untuk dikirim lewat WhatsApp.`,
+                [
+                    {
+                        text: '📋 Salin Format Pesan Janji Konseling',
+                        class: 'btn-mint text-white',
+                        action: () => {
+                            const msg = `Assalamualaikum Bu Inda, saya ${gameState.playerName || 'siswa SMAN 4 Jeneponto'}. Saya sudah memainkan game Anti-Mager Quest dan ingin menjadwalkan sesi konseling individu di Ruang BK. Terima kasih Bu.`;
+                            const ta = document.createElement('textarea');
+                            ta.value = msg;
+                            document.body.appendChild(ta);
+                            ta.select();
+                            try { document.execCommand('copy'); } catch (e) {}
+                            document.body.removeChild(ta);
+                            closeModal();
+                            showModal('✨', 'Pesan Berhasil Disalin!', 'Silakan tempel (paste) pesan tersebut di chat WhatsApp Guru BK atau tunjukkan langsung saat ke Ruang BK.', [
+                                { text: 'Siap, Terima Kasih!', class: 'btn-blue text-white', action: closeModal }
+                            ]);
+                        }
+                    },
+                    {
+                        text: 'Tutup',
+                        class: 'btn-white text-slate-700',
+                        action: closeModal
+                    }
+                ]
+            );
+        }
+
+        /* ==========================================================================
+           6. INITIALIZE ON WINDOW LOAD
+           ========================================================================== */
+        window.onload = function() {
+            navigateTo('start');
+        };
+    </script>
+</body>
+</html>
